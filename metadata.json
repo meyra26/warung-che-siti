@@ -1,0 +1,6 @@
+{
+  "name": "Warung Che Siti",
+  "description": "Kelantanese kopitiam quick-order mobile app with live menu stock, staff availability controls, and pickup order tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

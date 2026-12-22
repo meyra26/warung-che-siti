@@ -60,10 +60,29 @@ jobs:
           exit 1
       - name: Run E2E API Order Test
         run: |
-          curl -sf http://localhost:3000/api/menu | grep -q "."
+          echo "--- Checking /api/menu ---"
+          curl -i http://localhost:3000/api/menu
+          curl -sf http://localhost:3000/api/menu | grep -q '"items"'
+
+          echo "--- Checking POST /api/orders ---"
+          curl -i -X POST http://localhost:3000/api/orders \
+            -H "Content-Type: application/json" \
+            -d '{
+              "customerName": "CI Test",
+              "pickupTime": "10:30",
+              "pickupTimestamp": "2026-12-23T10:30:00.000Z",
+              "notes": "Automated E2E check",
+              "items": [{ "menuItemId": 1, "quantity": 1 }]
+            }'
           curl -sf -X POST http://localhost:3000/api/orders \
             -H "Content-Type: application/json" \
-            -d '{"itemId": 1, "quantity": 1, "pickupTime": "10:30"}'
+            -d '{
+              "customerName": "CI Test",
+              "pickupTime": "10:30",
+              "pickupTimestamp": "2026-12-23T10:30:00.000Z",
+              "notes": "Automated E2E check",
+              "items": [{ "menuItemId": 1, "quantity": 1 }]
+            }' | grep -q '"order"'
       - name: Tear down Compose stack
         if: always()
         run: docker compose down -v

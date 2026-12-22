@@ -60,12 +60,14 @@ jobs:
           exit 1
       - name: Run E2E API Order Test
         run: |
+          set -euo pipefail
+
           echo "--- Checking /api/menu ---"
-          curl -i http://localhost:3000/api/menu
-          curl -sf http://localhost:3000/api/menu | grep -q '"items"'
+          MENU_BODY=$(curl -sf http://localhost:3000/api/menu)
+          echo "$MENU_BODY" | grep -q '"items"'
 
           echo "--- Checking POST /api/orders ---"
-          curl -i -X POST http://localhost:3000/api/orders \
+          ORDER_RESP=$(curl -sf -X POST http://localhost:3000/api/orders \
             -H "Content-Type: application/json" \
             -d '{
               "customerName": "CI Test",
@@ -73,16 +75,12 @@ jobs:
               "pickupTimestamp": "2026-12-23T10:30:00.000Z",
               "notes": "Automated E2E check",
               "items": [{ "menuItemId": 1, "quantity": 1 }]
-            }'
-          curl -sf -X POST http://localhost:3000/api/orders \
-            -H "Content-Type: application/json" \
-            -d '{
-              "customerName": "CI Test",
-              "pickupTime": "10:30",
-              "pickupTimestamp": "2026-12-23T10:30:00.000Z",
-              "notes": "Automated E2E check",
-              "items": [{ "menuItemId": 1, "quantity": 1 }]
-            }' | grep -q '"order"'
+            }')
+          echo "$ORDER_RESP"
+          echo "$ORDER_RESP" | grep -q '"order"'
+
+          echo "--- Checking GET /api/orders ---"
+          curl -sf http://localhost:3000/api/orders | grep -q 'WCS-1001'
       - name: Tear down Compose stack
         if: always()
         run: docker compose down -v
